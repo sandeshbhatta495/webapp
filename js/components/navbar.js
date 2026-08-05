@@ -26,24 +26,31 @@ export function initNavbar() {
     });
 
     // Close menu when clicking a navigation link inside the mobile menu
+    const closeMenu = () => {
+      hamburgerBtn.setAttribute("aria-expanded", "false");
+      navMenu.classList.remove("is-open");
+      document.body.classList.remove("no-scroll");
+    };
+
     navMenu.addEventListener("click", (e) => {
-      if (e.target.classList.contains("nav-link")) {
-        hamburgerBtn.setAttribute("aria-expanded", "false");
-        navMenu.classList.remove("is-open");
-        document.body.classList.remove("no-scroll");
+      if (e.target.closest(".nav-link")) {
+        closeMenu();
       }
     });
 
     // Close menu when pressing Escape key (accessibility)
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && navMenu.classList.contains("is-open")) {
-        hamburgerBtn.setAttribute("aria-expanded", "false");
-        navMenu.classList.remove("is-open");
-        document.body.classList.remove("no-scroll");
+        closeMenu();
         hamburgerBtn.focus();
       }
     });
-  }
+
+    // Ensure scroll lock is cleared when leaving the mobile layout (e.g., rotate / resize)
+    const mobileMq = window.matchMedia("(max-width: 768px)");
+    mobileMq.addEventListener("change", () => {
+      if (!mobileMq.matches) closeMenu();
+    });
 
   // Scroll shrink sticky navigation bar
   const navbarHeader = document.querySelector(".navbar-header");
