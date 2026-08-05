@@ -31,7 +31,7 @@
 }
 
 .hero-title {
-  font-size: clamp(2.2rem, 4.5vw, 3.5rem);
+  font-size: clamp(1.8rem, 4.5vw, 3.5rem); /* Scaled down minimum clamp bound for small screens to prevent aggressive wrapping */
   font-weight: 800;
   color: var(--color-primary);
   line-height: 1.15;
@@ -41,7 +41,7 @@
 
 .hero-subtitle {
   font-size: 1.1rem;
-  color: var(--color-text-muted);
+  color: #474747; /* Improved color contrast for WCAG AA compliance (5.5:1 ratio against #FAFAFA background) */
   line-height: 1.6;
   margin-bottom: var(--space-xl);
 }
@@ -66,12 +66,99 @@
 .interactive-circuit {
   width: 100%;
   height: auto;
+  transition: transform var(--transition-normal);
+}
+
+.interactive-circuit:hover {
+  transform: scale(1.02);
+}
+
+/* ==========================================================================
+   Hero Section Animations
+   ========================================================================== */
+
+/* 1. Subtle opacity-pulse for background circuit SVG nodes */
+@keyframes background-pulse {
+  0%, 100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+.circuit-svg circle {
+  animation: background-pulse 4s infinite ease-in-out;
+}
+
+.circuit-svg circle:nth-child(even) {
+  animation-delay: 2s;
+}
+
+/* 2. Soft pulsing glow for accent nodes in the interactive circuit board */
+@keyframes node-pulse-glow {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+
+.interactive-circuit circle[fill="#B0263A"] {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: node-pulse-glow 3s infinite ease-in-out;
+}
+
+.interactive-circuit circle[fill="#B0263A"]:nth-of-type(2n) {
+  animation-delay: 1.5s;
+}
+
+/* 3. Smooth fade-in slide-up on page load for hero layout columns */
+@keyframes hero-slide-up-fade {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-content {
+  animation: hero-slide-up-fade 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.hero-visual {
+  animation: hero-slide-up-fade 1s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+}
+
+/* 4. Strict accessibility override for prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .hero-content,
+  .hero-visual,
+  .circuit-svg circle,
+  .interactive-circuit circle[fill="#B0263A"],
+  .interactive-circuit {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
 }
 
 @media (max-width: 992px) {
+  .hero-section {
+    padding: var(--space-2xl) 0 var(--space-xl) 0; /* Reduced padding on tablets */
+  }
+
   .hero-container {
     grid-template-columns: 1fr;
     text-align: center;
+    gap: var(--space-xl); /* Reduced grid gap */
   }
 
   .hero-content {
@@ -84,5 +171,34 @@
 
   .circuit-board-wrapper {
     max-width: 320px;
+  }
+}
+
+@media (max-width: 576px) {
+  .hero-section {
+    padding: var(--space-xl) 0 var(--space-lg) 0; /* Compact padding on mobile */
+  }
+
+  .hero-container {
+    gap: var(--space-lg); /* Even tighter gap on mobile */
+  }
+
+  .hero-title {
+    font-size: clamp(1.5rem, 6vw, 2.2rem); /* Gracefully scales down H1 to fit small mobile screens */
+    margin-bottom: var(--space-sm);
+  }
+
+  .hero-subtitle {
+    font-size: 1rem; /* Tighter body copy size for compact layouts */
+    margin-bottom: var(--space-lg);
+  }
+
+  .hero-actions {
+    gap: var(--space-sm);
+  }
+
+  .circuit-board-wrapper {
+    max-width: 260px; /* Scaled down visual wrapper to fit smaller displays */
+    padding: var(--space-sm);
   }
 }
