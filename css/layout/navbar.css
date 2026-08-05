@@ -1,3 +1,8 @@
+/* Body scroll lock when mobile menu is open */
+body.no-scroll {
+  overflow: hidden !important;
+}
+
 .navbar-header {
   position: sticky;
   top: 0;
@@ -8,6 +13,20 @@
   border-bottom: 1px solid var(--color-border);
   z-index: 1000;
   box-shadow: var(--shadow-sm);
+  transition: height var(--transition-normal), box-shadow var(--transition-normal);
+}
+
+/* Scroll shrink active height */
+.navbar-header.shrink {
+  height: 64px;
+}
+
+/* Custom focus indicators for accessibility (WCAG 2.2 AA) */
+.nav-brand:focus-visible,
+.nav-link:focus-visible,
+.hamburger-menu:focus-visible {
+  outline: 3px solid var(--color-accent-red);
+  outline-offset: 4px;
 }
 
 .nav-container {
@@ -30,6 +49,11 @@
   height: 42px;
   width: auto;
   object-fit: contain;
+  transition: height var(--transition-normal);
+}
+
+.navbar-header.shrink .nav-logo {
+  height: 34px;
 }
 
 .brand-text {
@@ -101,12 +125,12 @@
   display: none;
   flex-direction: column;
   justify-content: space-between;
-  width: 28px;
-  height: 20px;
+  width: 44px;
+  height: 44px;
+  padding: 12px 8px; /* Increases touch target to 44x44px while keeping visual lines at 28x20px */
   background: transparent;
   border: none;
   cursor: pointer;
-  padding: 0;
   z-index: 1001;
 }
 
@@ -140,20 +164,24 @@
     top: var(--header-height);
     left: 0;
     width: 100%;
+    max-height: calc(100vh - var(--header-height));
+    overflow-y: auto;
     background-color: var(--color-white);
     border-bottom: 1px solid var(--color-border);
     box-shadow: var(--shadow-md);
     padding: var(--space-md);
     transform: translateY(-150%);
-    transition: transform var(--transition-normal);
+    transition: transform var(--transition-normal), opacity var(--transition-normal), visibility var(--transition-normal);
     opacity: 0;
     pointer-events: none;
+    visibility: hidden;
   }
 
   .nav-menu.is-open {
     transform: translateY(0);
     opacity: 1;
     pointer-events: auto;
+    visibility: visible;
   }
 
   .nav-list {
@@ -168,5 +196,10 @@
     padding: var(--space-sm);
     text-align: center;
     border-radius: var(--radius-md);
+  }
+
+  /* Disable bottom underline active indicator on mobile */
+  .nav-link.active::after {
+    display: none;
   }
 }
